@@ -1,0 +1,107 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>{{ employeeId ? 'Edit Employee' : 'Add Employee' }}</h1>
+      <p>{{ employeeId ? 'Update the employee details.' : 'The employee will get an email to set their password.' }}</p>
+    </div>
+    <a mat-stroked-button routerLink="/employees">
+      <mat-icon>arrow_back</mat-icon>
+      Back
+    </a>
+  </div>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="layout">
+    <!-- Photo -->
+    <mat-card appearance="outlined" class="photo-card">
+      <div class="photo">
+        @if (photoPreview) {
+          <img [src]="photoPreview" alt="Profile photo" />
+        } @else {
+          <mat-icon>person</mat-icon>
+        }
+      </div>
+      <input #fileInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+      <button mat-stroked-button type="button" (click)="fileInput.click()">
+        <mat-icon>upload</mat-icon>
+        Upload photo
+      </button>
+      <small class="text-muted">JPG or PNG, up to 5 MB</small>
+    </mat-card>
+
+    <!-- Details -->
+    <mat-card appearance="outlined" class="details-card">
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Full name</mat-label>
+          <input matInput formControlName="name" />
+          <mat-error>Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          <mat-error>Enter a valid email address</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Phone</mat-label>
+          <input matInput formControlName="phone" />
+          <mat-error>Enter a valid phone number</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Age</mat-label>
+          <input matInput type="number" formControlName="age" />
+          <mat-error>Age must be between 18 and 100</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Department</mat-label>
+          <mat-select formControlName="department">
+            @for (department of departments; track department._id) {
+              <mat-option [value]="department._id">{{ department.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Department is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Designation</mat-label>
+          <input matInput formControlName="designation" />
+          <mat-error>Designation is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Salary</mat-label>
+          <input matInput type="number" formControlName="salary" />
+          <mat-error>Salary cannot be negative</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Joining date</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="joiningDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+        </mat-form-field>
+
+        @if (isAdmin) {
+          <mat-form-field>
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              <mat-option value="employee">Employee</mat-option>
+              <mat-option value="manager">Manager</mat-option>
+              <mat-option value="admin">Admin</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a mat-stroked-button routerLink="/employees">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="saving">
+          {{ saving ? 'Saving...' : employeeId ? 'Save changes' : 'Create employee' }}
+        </button>
+      </div>
+    </mat-card>
+  </form>
+</div>

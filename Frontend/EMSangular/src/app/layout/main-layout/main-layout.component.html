@@ -1,0 +1,58 @@
+<mat-sidenav-container class="container">
+  <!-- Side navigation -->
+  <mat-sidenav #sidenav class="sidenav" [mode]="isMobile ? 'over' : 'side'" [opened]="!isMobile">
+    <div class="brand">
+      <mat-icon>badge</mat-icon>
+      <span>EMS</span>
+    </div>
+
+    <nav>
+      @for (item of menuItems; track item.link) {
+        <a class="nav-link" [routerLink]="item.link" routerLinkActive="active" (click)="isMobile && sidenav.close()">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <!-- Top toolbar -->
+    <mat-toolbar class="toolbar">
+      <button mat-icon-button (click)="sidenav.toggle()" aria-label="Toggle menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="spacer"></span>
+
+      <button class="user-button" [matMenuTriggerFor]="userMenu">
+        <app-avatar [name]="user?.name ?? ''" [image]="user?.employee?.profileImage" [size]="36" />
+        <span class="user-text">
+          <strong>{{ user?.name }}</strong>
+          <small>{{ user?.role | titlecase }}</small>
+        </span>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item routerLink="/profile">
+          <mat-icon>account_circle</mat-icon>
+          My Profile
+        </a>
+        <a mat-menu-item routerLink="/change-password">
+          <mat-icon>lock_reset</mat-icon>
+          Change Password
+        </a>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Log out
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <!-- Current page -->
+    <main>
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,86 @@
+.container {
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidenav {
+  width: 250px;
+  border-radius: 0;
+  background: var(--app-sidebar-bg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 24px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+nav {
+  padding: 8px 12px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: var(--app-sidebar-text);
+  text-decoration: none;
+
+  &:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &.active {
+    color: #fff;
+    background: var(--app-primary);
+  }
+}
+
+/* Toolbar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 24px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-bg);
+  }
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 14px;
+
+  small {
+    color: var(--app-text-muted);
+  }
+
+  @media (max-width: 599px) {
+    display: none;
+  }
+}

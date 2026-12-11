@@ -1,0 +1,78 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Departments</h1>
+      <p>Organize employees into teams.</p>
+    </div>
+    @if (isAdmin) {
+      <button mat-flat-button (click)="openDialog()">
+        <mat-icon>add</mat-icon>
+        Add Department
+      </button>
+    }
+  </div>
+
+  <mat-card appearance="outlined">
+    <div class="toolbar">
+      <mat-slide-toggle [checked]="showInactive" (change)="toggleShowInactive()">Show inactive</mat-slide-toggle>
+    </div>
+
+    <table mat-table [dataSource]="departments">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let department"><strong>{{ department.name }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let department" class="text-muted">{{ department.description || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="employeeCount">
+        <th mat-header-cell *matHeaderCellDef>Employees</th>
+        <td mat-cell *matCellDef="let department">{{ department.employeeCount }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let department">
+          @if (department.isActive) {
+            <span class="badge badge-success">Active</span>
+          } @else {
+            <span class="badge badge-danger">Inactive</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let department">
+          @if (isAdmin) {
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="openDialog(department)">
+                <mat-icon>edit</mat-icon> Edit
+              </button>
+              <button mat-menu-item (click)="toggleStatus(department)">
+                <mat-icon>{{ department.isActive ? 'block' : 'check_circle' }}</mat-icon>
+                {{ department.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+              <button mat-menu-item (click)="deleteDepartment(department)">
+                <mat-icon>delete</mat-icon> Delete
+              </button>
+            </mat-menu>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (departments.length === 0) {
+      <p class="empty-message">No departments found.</p>
+    }
+  </mat-card>
+</div>

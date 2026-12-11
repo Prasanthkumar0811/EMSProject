@@ -1,0 +1,29 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>My Profile</h1>
+      <p>Your personal and job information.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading"><mat-spinner diameter="40" /></div>
+  } @else if (employee) {
+    <app-employee-overview [employee]="employee">
+      <a mat-stroked-button routerLink="/change-password">
+        <mat-icon>lock_reset</mat-icon>
+        Change password
+      </a>
+    </app-employee-overview>
+  } @else {
+    <!-- Account without an employee record -->
+    <mat-card appearance="outlined" style="padding: 24px; flex-direction: row; align-items: center; gap: 20px">
+      <app-avatar [name]="user?.name ?? ''" [size]="72" />
+      <div>
+        <h2 style="margin: 0">{{ user?.name }}</h2>
+        <p class="text-muted">{{ user?.email }}</p>
+        <span class="badge role-{{ user?.role }}">{{ user?.role | titlecase }}</span>
+      </div>
+    </mat-card>
+  }
+</div>

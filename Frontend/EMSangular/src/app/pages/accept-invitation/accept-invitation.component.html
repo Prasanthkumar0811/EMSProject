@@ -1,0 +1,34 @@
+@if (!token) {
+  <h2 class="auth-title">Invalid link</h2>
+  <p class="auth-subtitle">This invitation link is incomplete. Please open the link from your email again.</p>
+} @else if (done) {
+  <h2 class="auth-title">You're all set!</h2>
+  <p class="auth-subtitle">Your password has been created. You can now sign in.</p>
+  <a mat-flat-button class="auth-button" routerLink="/login">Go to sign in</a>
+} @else {
+  <h2 class="auth-title">Welcome aboard</h2>
+  <p class="auth-subtitle">Create a password to activate your account.</p>
+
+  @if (errorMessage) {
+    <div class="auth-error">{{ errorMessage }}</div>
+  }
+
+  <form [formGroup]="passwordForm" (ngSubmit)="onSubmit()">
+    <mat-form-field class="full-width">
+      <mat-label>New password</mat-label>
+      <input matInput type="password" formControlName="password" />
+      <mat-hint>At least 8 characters</mat-hint>
+      <mat-error>Password must be at least 8 characters</mat-error>
+    </mat-form-field>
+
+    <mat-form-field class="full-width">
+      <mat-label>Confirm password</mat-label>
+      <input matInput type="password" formControlName="confirmPassword" />
+      <mat-error>Please confirm your password</mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button class="auth-button" type="submit" [disabled]="loading">
+      {{ loading ? 'Saving...' : 'Activate account' }}
+    </button>
+  </form>
+}

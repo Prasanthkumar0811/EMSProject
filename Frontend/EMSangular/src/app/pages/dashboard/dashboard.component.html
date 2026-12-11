@@ -1,0 +1,79 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Overview of your workforce.</p>
+    </div>
+    @if (isAdmin) {
+      <a mat-flat-button routerLink="/employees/new">
+        <mat-icon>person_add</mat-icon>
+        Add Employee
+      </a>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading"><mat-spinner diameter="40" /></div>
+  } @else if (stats) {
+    <!-- Count cards -->
+    <div class="stat-grid">
+      <app-stat-card label="Total Employees" [value]="stats.totalEmployees" icon="groups" color="primary" />
+      <app-stat-card label="Active" [value]="stats.activeEmployees" icon="how_to_reg" color="success" />
+      <app-stat-card label="Inactive" [value]="stats.inactiveEmployees" icon="person_off" color="danger" />
+      <app-stat-card label="Departments" [value]="stats.totalDepartments" icon="apartment" color="warning" />
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <mat-card appearance="outlined" class="chart-card">
+        <h3>Employees by department</h3>
+        <apx-chart
+          [series]="departmentChart.series"
+          [chart]="departmentChart.chart"
+          [xaxis]="departmentChart.xaxis"
+          [plotOptions]="departmentChart.plotOptions"
+          [colors]="departmentChart.colors"
+        />
+      </mat-card>
+
+      <mat-card appearance="outlined" class="chart-card">
+        <h3>Active vs inactive</h3>
+        <apx-chart
+          [series]="statusChart.series"
+          [labels]="statusChart.labels"
+          [chart]="statusChart.chart"
+          [legend]="statusChart.legend"
+          [colors]="statusChart.colors"
+        />
+      </mat-card>
+
+      <mat-card appearance="outlined" class="chart-card">
+        <h3>New hires (last 6 months)</h3>
+        <apx-chart
+          [series]="hiringChart.series"
+          [chart]="hiringChart.chart"
+          [xaxis]="hiringChart.xaxis"
+          [stroke]="hiringChart.stroke"
+          [colors]="hiringChart.colors"
+        />
+      </mat-card>
+
+      <!-- Recent joiners -->
+      <mat-card appearance="outlined" class="chart-card">
+        <h3>Recent joiners</h3>
+        @for (employee of stats.recentJoiners; track employee._id) {
+          <a class="joiner" [routerLink]="['/employees', employee._id]">
+            <app-avatar [name]="employee.name" [image]="employee.profileImage" [size]="40" />
+            <div class="joiner-info">
+              <strong>{{ employee.name }}</strong>
+              <span class="text-muted">{{ employee.designation }}</span>
+            </div>
+            <span class="text-muted">{{ employee.joiningDate | date: 'mediumDate' }}</span>
+          </a>
+        } @empty {
+          <p class="empty-message">No employees yet.</p>
+        }
+      </mat-card>
+    </div>
+  }
+</div>

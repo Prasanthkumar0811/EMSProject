@@ -1,0 +1,55 @@
+<mat-card appearance="outlined" class="header">
+  <div class="cover"></div>
+
+  <div class="header-body">
+    <app-avatar class="photo" [name]="employee.name" [image]="employee.profileImage" [size]="96" />
+
+    <div class="info">
+      <h2>{{ employee.name }}</h2>
+      <p class="text-muted">{{ employee.designation }} · {{ employee.department?.name || 'No department' }}</p>
+
+      <span class="badge role-{{ employee.user?.role }}">{{ employee.user?.role | titlecase }}</span>
+      @if (!employee.user?.isActive) {
+        <span class="badge badge-danger">Inactive</span>
+      } @else if (!employee.user?.isInvitationAccepted) {
+        <span class="badge badge-warning">Invite pending</span>
+      } @else {
+        <span class="badge badge-success">Active</span>
+      }
+    </div>
+
+    <div class="actions">
+      <ng-content />
+    </div>
+  </div>
+</mat-card>
+
+<div class="details">
+  <mat-card appearance="outlined" class="details-card">
+    <h3>Contact information</h3>
+    <dl>
+      <dt>Email</dt>
+      <dd>{{ employee.email }}</dd>
+      <dt>Phone</dt>
+      <dd>{{ employee.phone }}</dd>
+      <dt>Age</dt>
+      <dd>{{ employee.age || '—' }}</dd>
+    </dl>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="details-card">
+    <h3>Job details</h3>
+    <dl>
+      <dt>Employee ID</dt>
+      <dd>{{ employee.employeeId }}</dd>
+      <dt>Department</dt>
+      <dd>{{ employee.department?.name || '—' }}</dd>
+      <dt>Designation</dt>
+      <dd>{{ employee.designation }}</dd>
+      <dt>Joining date</dt>
+      <dd>{{ employee.joiningDate | date: 'longDate' }}</dd>
+      <dt>Salary</dt>
+      <dd>{{ employee.salary ? (employee.salary | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</dd>
+    </dl>
+  </mat-card>
+</div>

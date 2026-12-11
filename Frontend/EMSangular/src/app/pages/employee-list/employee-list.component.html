@@ -1,0 +1,144 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Employees</h1>
+      <p>{{ totalEmployees }} people in your organization</p>
+    </div>
+    @if (isAdmin) {
+      <a mat-flat-button routerLink="/employees/new">
+        <mat-icon>person_add</mat-icon>
+        Add Employee
+      </a>
+    }
+  </div>
+
+  <mat-card appearance="outlined">
+    <!-- Filters -->
+    <div class="filters">
+      <mat-form-field class="search" subscriptSizing="dynamic">
+        <mat-label>Search</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="searchControl" placeholder="Name, email, ID or designation" />
+      </mat-form-field>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Department</mat-label>
+        <mat-select [(value)]="selectedDepartment" (selectionChange)="onFilterChange()">
+          <mat-option value="">All departments</mat-option>
+          @for (department of departments; track department._id) {
+            <mat-option [value]="department._id">{{ department.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select [(value)]="selectedStatus" (selectionChange)="onFilterChange()">
+          <mat-option value="">All</mat-option>
+          <mat-option value="active">Active</mat-option>
+          <mat-option value="inactive">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (loading) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="employees" matSort (matSortChange)="onSortChange($event)">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Employee</th>
+          <td mat-cell *matCellDef="let employee">
+            <div class="employee-cell">
+              <app-avatar [name]="employee.name" [image]="employee.profileImage" [size]="36" />
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <div class="text-muted">{{ employee.email }}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="employeeId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let employee">{{ employee.employeeId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="department">
+          <th mat-header-cell *matHeaderCellDef>Department</th>
+          <td mat-cell *matCellDef="let employee">{{ employee.department?.name || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="designation">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Designation</th>
+          <td mat-cell *matCellDef="let employee">{{ employee.designation }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let employee">
+            <span class="badge role-{{ employee.user?.role }}">{{ employee.user?.role | titlecase }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let employee">
+            @if (!employee.user?.isActive) {
+              <span class="badge badge-danger">Inactive</span>
+            } @else if (!employee.user?.isInvitationAccepted) {
+              <span class="badge badge-warning">Invite pending</span>
+            } @else {
+              <span class="badge badge-success">Active</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="joiningDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Joined</th>
+          <td mat-cell *matCellDef="let employee">{{ employee.joiningDate | date: 'mediumDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let employee">
+            <!-- stopPropagation so the click doesn't also open the row -->
+            <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <a mat-menu-item [routerLink]="['/employees', employee._id]">
+                <mat-icon>visibility</mat-icon> View
+              </a>
+              <a mat-menu-item [routerLink]="['/employees', employee._id, 'edit']">
+                <mat-icon>edit</mat-icon> Edit
+              </a>
+              @if (isAdmin) {
+                <button mat-menu-item (click)="deleteEmployee(employee)">
+                  <mat-icon>delete</mat-icon> Delete
+                </button>
+              }
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="row" (click)="openEmployee(row)"></tr>
+      </table>
+    </div>
+
+    @if (!loading && employees.length === 0) {
+      <p class="empty-message">No employees found.</p>
+    }
+
+    <mat-paginator
+      [length]="totalEmployees"
+      [pageIndex]="page - 1"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPageChange($event)"
+    />
+  </mat-card>
+</div>
